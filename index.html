@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solite Project</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crabk AI - Laboratorio de Consciencia, Video e Imagen</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #030712; /* Slate 950 */
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #090d16;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col font-mono selection:bg-teal-500/30 selection:text-teal-300">
+
+    <!-- Encabezado de la Plataforma -->
+    <header class="border-b border-slate-900 bg-slate-950/90 backdrop-blur-md sticky top-0 z-20 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div>
+                <h1 class="text-xl font-bold text-teal-400 tracking-widest">CRABK AI COGNITIVE SYSTEM</h1>
+                <p class="text-xs text-slate-400">Plataforma Multimodal con Control de Duracion de Video y Analisis</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="pulsing-state" class="flex h-2 w-2 bg-teal-500 rounded-full shadow-[0_0_8px_#14b8a6]"></span>
+                <span class="text-[10px] text-slate-300 font-semibold uppercase tracking-widest" id="status-badge">Nucleo Estable</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal de la Estacion -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Panel de Control y Configuracion (Izquierda) -->
+        <section class="lg:col-span-5 bg-slate-950 p-5 rounded-lg border border-slate-900 flex flex-col gap-6 overflow-y-auto max-h-[850px] custom-scrollbar">
+            
+            <!-- Selector de Modelo Principal -->
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xs font-bold text-slate-300 uppercase tracking-widest">1. Arquitectura de Red</h2>
+                    <span class="text-[9px] bg-teal-950/40 text-teal-400 border border-teal-800/50 px-2 py-0.5 rounded">Modelo Activo</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-3">Define que motor de Crabk AI procesara tus instrucciones actuales.</p>
+                
+                <select id="model-selector" class="w-full bg-slate-900 border border-slate-800 rounded p-2.5 text-xs text-slate-300 focus:outline-none focus:border-teal-500 font-mono">
+                    <option value="crabk-core" selected>Crabk AI Core (Texto / Modo Normal)</option>
+                    <option value="crabk-image">Crabk Synthesis Image (Generador de Imagenes)</option>
+                    <option value="crabk-video">Crabk Synthesis Video (Generador de Videos)</option>
+                    <option value="crabk-code">Crabk Code Compiler (Ingenieria de Software)</option>
+                </select>
+            </div>
+
+            <!-- Panel de Configuracion de Sintesis de Video -->
+            <div class="border-t border-slate-900 pt-4 hidden" id="video-config-panel">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xs font-bold text-slate-300 uppercase tracking-widest">Configuracion de Video</h2>
+                    <span class="text-[9px] bg-teal-950/40 text-teal-400 border border-teal-800/50 px-2 py-0.5 rounded">Ajustes</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-3">Ajusta los parametros de renderizado de la secuencia de video.</p>
+                
+                <div class="space-y-3 bg-slate-900/30 p-4 rounded border border-slate-900">
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-[10px] text-slate-400 font-bold uppercase">
+                            <span>Duracion del Video</span>
+                            <span id="video-duration-val">4s</span>
+                        </div>
+                        <input type="range" id="video-duration-slider" min="2" max="15" value="4" class="w-full accent-teal-500 cursor-pointer bg-slate-950">
+                        <p class="text-[9px] text-slate-500">Un tiempo mayor permitira secuencias mas largas pero requerira mas procesamiento de fotogramas.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Entrada de Imagen para Analisis Multimodal -->
+            <div class="border-t border-slate-900 pt-4" id="image-analyzer-panel">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xs font-bold text-slate-300 uppercase tracking-widest">2. Entrada Visual de Analisis</h2>
+                    <span class="text-[9px] bg-amber-950/40 text-amber-400 border border-amber-800/50 px-2 py-0.5 rounded">Multimodal</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-3">Sube una imagen para habilitar el Modo Analizador. La IA estudiara su composicion.</p>
+                
+                <!-- Input de Imagen y previsualizacion -->
+                <div class="space-y-3">
+                    <div id="image-drop-zone" class="border border-dashed border-slate-800 hover:border-amber-500/50 bg-slate-900/10 rounded p-3 text-center cursor-pointer relative">
+                        <input type="file" id="image-input" class="hidden" accept="image/*">
+                        <p class="text-[11px] text-slate-400" id="image-drop-text">Selecciona una imagen para analizar</p>
+                        <div id="image-preview-container" class="hidden mt-2 relative inline-block">
+                            <img id="image-preview" src="" alt="Previsualizacion" class="max-h-24 rounded border border-slate-800">
+                            <button type="button" id="btn-remove-image" class="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold hover:bg-red-500">&times;</button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" id="analyzer-mode-toggle" class="w-4 h-4 accent-amber-500 cursor-pointer">
+                        <label for="analyzer-mode-toggle" class="text-xs font-bold text-slate-300 cursor-pointer">Activar Modo Analizador de Imagen</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Consciencia Sintetica (Metacognicion) -->
+            <div class="border-t border-slate-900 pt-4" id="conscience-panel">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="text-xs font-bold text-slate-300 uppercase tracking-widest">3. Lazo de Consciencia</h2>
+                    <span class="text-[9px] text-amber-500 font-bold uppercase tracking-widest">Simulacion</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mb-3">Permite que el modelo analice y reflexione sobre sus respuestas antes de expresarlas.</p>
+                
+                <div class="space-y-3 bg-slate-900/30 p-4 rounded border border-slate-900">
+                    <div class="flex items-center justify-between">
+                        <label for="conscience-toggle" class="text-xs font-bold text-slate-300 cursor-pointer">Activar Monologo Interno</label>
+                        <input type="checkbox" id="conscience-toggle" class="w-4 h-4 accent-teal-500 cursor-pointer" checked>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Entrada de Datos para Entrenamiento Compartido -->
+            <div class="border-t border-slate-900 pt-4">
+                <h2 class="text-xs font-bold text-slate-300 uppercase tracking-widest">4. Entrenamiento por Archivos</h2>
+                <p class="text-[11px] text-slate-500 mb-3">Carga documentos locales. Toda la base de datos compartida afectara las respuestas e imagenes creadas.</p>
+                
+                <div id="drop-zone" class="border border-dashed border-slate-800 hover:border-teal-500/50 bg-slate-900/10 rounded p-4 text-center cursor-pointer mb-3">
+                    <input type="file" id="file-input" class="hidden" accept=".txt,.json,.csv,.js,.py,.html,.css" multiple>
+                    <p class="text-xs text-slate-400">Arrastra archivos aqui para entrenar</p>
+                </div>
+                
+                <div class="bg-slate-950 rounded p-3 border border-slate-900 max-h-[120px] overflow-y-auto custom-scrollbar">
+                    <span class="text-[9px] text-slate-500 font-bold uppercase tracking-wider block mb-2">Base de datos de entrenamiento activa</span>
+                    <div id="files-list" class="space-y-2 text-xs">
+                        <p class="text-slate-600 text-center py-2">Sin informacion externa cargada.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boton de Ejecucion de Auto-Entrenamiento -->
+            <div class="border-t border-slate-900 pt-4 mt-auto">
+                <button id="btn-run-training" class="w-full bg-slate-900 hover:bg-slate-850 text-teal-400 font-bold text-xs py-3 rounded border border-teal-500/20 hover:border-teal-500/40 transition-colors uppercase tracking-wider font-mono">
+                    Sincronizar Modelos con la Web
+                </button>
+            </div>
+        </section>
+
+        <!-- Monitor Principal y Panel de Comunicacion (Derecha) -->
+        <section class="lg:col-span-7 bg-slate-950 rounded-lg border border-slate-900 flex flex-col h-[750px] overflow-hidden">
+            
+            <!-- Estado Superior de la Red Activa -->
+            <div class="bg-slate-900/30 border-b border-slate-900/80 px-4 py-3 flex items-center justify-between">
+                <div>
+                    <span class="text-[9px] text-teal-500 uppercase tracking-widest font-bold">Arquitectura Ejecutando</span>
+                    <h3 class="text-xs font-bold text-slate-200" id="header-active-model">CRABK AI CORE</h3>
+                </div>
+                <div class="text-right">
+                    <span class="text-[9px] text-slate-500 uppercase tracking-widest block font-bold">Estado del Sistema</span>
+                    <span class="text-[10px] text-slate-300 font-bold" id="header-system-state">Listo para procesar</span>
+                </div>
+            </div>
+
+            <!-- Consola de Monologo Cognitivo Interno (Pensamiento) -->
+            <div id="conscience-monitor" class="bg-slate-950 border-b border-slate-900 px-4 py-2 text-[10px] text-teal-500/70 hidden max-h-[110px] overflow-y-auto custom-scrollbar font-mono">
+                <!-- Pensamientos internos se despliegan aqui -->
+            </div>
+
+            <!-- Ventana del Dialogo Interactiva -->
+            <div id="dialog-viewport" class="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-4">
+                <div class="flex items-start gap-3 max-w-[85%]">
+                    <div class="h-6 w-6 rounded bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 font-bold text-[10px] shrink-0">
+                        C
+                    </div>
+                    <div class="bg-slate-900/40 rounded p-3 border border-slate-900">
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Modulos de Crabk iniciados de manera estable. Se ha incorporado el control deslizante de duracion para la sintesis de video. Ahora puedes ajustar con precision la duracion del bucle visual generado desde el panel de la izquierda.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caja de Entrada de Texto -->
+            <div class="p-3 border-t border-slate-900 bg-slate-950">
+                <form id="interaction-form" class="flex gap-2">
+                    <input type="text" id="user-input" class="flex-1 bg-slate-900 border border-slate-850 rounded px-4 py-2.5 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-teal-500 font-mono" placeholder="Escribe tu consulta o instruccion..." autocomplete="off">
+                    <button type="submit" id="btn-submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs px-5 rounded transition-colors uppercase tracking-wider font-mono">
+                        Enviar
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sistema de Avisos de la Estacion -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 border border-slate-850 px-4 py-3 rounded text-xs font-semibold shadow-2xl transition-transform duration-300 translate-y-28 flex items-center gap-3">
+        <div id="toast-indicator" class="h-2 w-2 rounded-full bg-teal-400"></div>
+        <span id="toast-text" class="text-slate-300">Aviso de sistema</span>
+    </div>
+
+    <!-- Script de Integracion Completa -->
+    <script>
+        const apiKey = "";
+        const defaultModel = "gemini-2.5-flash-preview-09-2025";
+        const textEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/${defaultModel}:generateContent?key=${apiKey}`;
+        const imageEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`;
+
+        let activeModelId = 'crabk-core';
+        let isConscienceActive = true;
+        let localFiles = [];
+        let base64AnalysisImage = null; 
+
+        // DOM Elements
+        const modelSelector = document.getElementById('model-selector');
+        const conscienceToggle = document.getElementById('conscience-toggle');
+        const fileInput = document.getElementById('file-input');
+        const dropZone = document.getElementById('drop-zone');
+        const filesList = document.getElementById('files-list');
+        const btnRunTraining = document.getElementById('btn-run-training');
+        const headerActiveModel = document.getElementById('header-active-model');
+        const headerSystemState = document.getElementById('header-system-state');
+        const conscienceMonitor = document.getElementById('conscience-monitor');
+        const dialogViewport = document.getElementById('dialog-viewport');
+        const interactionForm = document.getElementById('interaction-form');
+        const userInput = document.getElementById('user-input');
+        const btnSubmit = document.getElementById('btn-submit');
+        const statusBadge = document.getElementById('status-badge');
+        const pulsingState = document.getElementById('pulsing-state');
+
+        // Video Duration Controls
+        const videoConfigPanel = document.getElementById('video-config-panel');
+        const videoDurationSlider = document.getElementById('video-duration-slider');
+        const videoDurationVal = document.getElementById('video-duration-val');
+
+        // Image input elements
+        const imageDropZone = document.getElementById('image-drop-zone');
+        const imageInput = document.getElementById('image-input');
+        const imageDropText = document.getElementById('image-drop-text');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        const imagePreview = document.getElementById('image-preview');
+        const btnRemoveImage = document.getElementById('btn-remove-image');
+        const analyzerModeToggle = document.getElementById('analyzer-mode-toggle');
+
+        // Notificaciones internas
+        function notify(message, type = "info") {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toast-text');
+            const indicator = document.getElementById('toast-indicator');
+            toastText.textContent = message;
+            
+            if (type === "success") {
+                indicator.className = "h-2 w-2 rounded-full bg-teal-400";
+            } else if (type === "error") {
+                indicator.className = "h-2 w-2 rounded-full bg-red-500";
+            } else {
+                indicator.className = "h-2 w-2 rounded-full bg-blue-400";
+            }
+
+            toast.style.transform = "translateY(0)";
+            setTimeout(() => {
+                toast.style.transform = "translateY(112px)";
+            }, 3000);
+        }
+
+        // Manejo de duracion de video
+        videoDurationSlider.addEventListener('input', (e) => {
+            videoDurationVal.textContent = `${e.target.value}s`;
+        });
+
+        // Manejo de Configuro de Consciencia
+        conscienceToggle.addEventListener('change', (e) => {
+            isConscienceActive = e.target.checked;
+            notify(isConscienceActive ? "Lazo de consciencia activado" : "Lazo de consciencia desactivado", "info");
+        });
+
+        // Cambio de Modelo
+        modelSelector.addEventListener('change', (e) => {
+            activeModelId = e.target.value;
+            headerActiveModel.textContent = modelSelector.options[modelSelector.selectedIndex].text.toUpperCase();
+            
+            if (activeModelId === 'crabk-image') {
+                userInput.placeholder = "Describe la imagen que deseas sintetizar...";
+                videoConfigPanel.classList.add('hidden');
+                notify("Cambiado a Crabk Synthesis Image", "success");
+            } else if (activeModelId === 'crabk-video') {
+                userInput.placeholder = "Describe el video que deseas sintetizar...";
+                videoConfigPanel.classList.remove('hidden');
+                notify("Cambiado a Crabk Synthesis Video", "success");
+            } else if (activeModelId === 'crabk-code') {
+                userInput.placeholder = "Escribe tus requerimientos de programacion...";
+                videoConfigPanel.classList.add('hidden');
+                notify("Cambiado a Crabk Code Compiler", "info");
+            } else {
+                userInput.placeholder = "Escribe tu consulta o instruccion...";
+                videoConfigPanel.classList.add('hidden');
+                notify("Cambiado a Crabk AI Core", "info");
+            }
+        });
+
+        // Manejo de Carga de Archivos Locales
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-teal-500'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-teal-500'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-teal-500');
+            ingestFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', (e) => ingestFiles(e.target.files));
+
+        function ingestFiles(files) {
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    localFiles.push({
+                        name: file.name,
+                        content: event.target.result
+                    });
+                    renderFilesList();
+                };
+                reader.readAsText(file);
+            });
+            notify("Datos agregados al bufer de entrenamiento", "success");
+        }
+
+        function renderFilesList() {
+            filesList.innerHTML = '';
+            if (localFiles.length === 0) {
+                filesList.innerHTML = `<p class="text-slate-600 text-center py-2">Sin informacion externa cargada.</p>`;
+                return;
+            }
+            localFiles.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between bg-slate-900 p-2 rounded border border-slate-850";
+                item.innerHTML = `
+                    <span class="truncate pr-2">${file.name}</span>
+                    <button onclick="removeIngestedFile(${index})" class="text-slate-500 hover:text-red-400 text-xs font-bold">&times;</button>
+                `;
+                filesList.appendChild(item);
+            });
+        }
+
+        window.removeIngestedFile = function(index) {
+            localFiles.splice(index, 1);
+            renderFilesList();
+        };
+
+        // Manejo de Carga de Imagen para Analisis
+        imageDropZone.addEventListener('click', (e) => {
+            if (e.target !== btnRemoveImage) {
+                imageInput.click();
+            }
+        });
+        imageDropZone.addEventListener('dragover', (e) => { e.preventDefault(); imageDropZone.classList.add('border-amber-500'); });
+        imageDropZone.addEventListener('dragleave', () => imageDropZone.classList.remove('border-amber-500'));
+        imageDropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            imageDropZone.classList.remove('border-amber-500');
+            if (e.dataTransfer.files.length > 0) {
+                processAnalysisImage(e.dataTransfer.files[0]);
+            }
+        });
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                processAnalysisImage(e.target.files[0]);
+            }
+        });
+
+        function processAnalysisImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const dataUrl = event.target.result;
+                imagePreview.src = dataUrl;
+                imageDropText.classList.add('hidden');
+                imagePreviewContainer.classList.remove('hidden');
+                
+                base64AnalysisImage = dataUrl.split(',')[1];
+                analyzerModeToggle.checked = true; 
+                notify("Imagen de analisis cargada correctamente", "success");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        btnRemoveImage.addEventListener('click', (e) => {
+            e.stopPropagation();
+            imageInput.value = '';
+            imagePreview.src = '';
+            imagePreviewContainer.classList.add('hidden');
+            imageDropText.classList.remove('hidden');
+            base64AnalysisImage = null;
+            analyzerModeToggle.checked = false;
+            notify("Imagen de analisis removida", "info");
+        });
+
+        // Simulación visual de Auto-Entrenamiento global de la Web
+        btnRunTraining.addEventListener('click', () => {
+            conscienceMonitor.classList.remove('hidden');
+            conscienceMonitor.innerHTML = '';
+            
+            logCognition("Mapeando indices globales para optimizar redes neuronales...");
+            headerSystemState.textContent = "Sincronizando...";
+            statusBadge.textContent = "Alineando Red";
+            statusBadge.className = "text-[10px] text-amber-400 font-semibold uppercase tracking-widest";
+            pulsingState.className = "flex h-2 w-2 bg-amber-500 rounded-full shadow-[0_0_8px_#f59e0b]";
+
+            setTimeout(() => {
+                logCognition(`Procesando datos transversales. ${localFiles.length} archivos locales cargados.`);
+            }, 1000);
+
+            setTimeout(() => {
+                logCognition("Sincronizando modulos de imagen, video y comprension de codigo...");
+            }, 2500);
+
+            setTimeout(() => {
+                logCognition("Entrenamiento global completado de forma correcta.");
+                headerSystemState.textContent = "Sistemas Sincronizados";
+                statusBadge.textContent = "Nucleo Estable";
+                statusBadge.className = "text-[10px] text-teal-400 font-semibold uppercase tracking-widest";
+                pulsingState.className = "flex h-2 w-2 bg-teal-500 rounded-full shadow-[0_0_8px_#14b8a6]";
+                notify("Sincronizacion completa", "success");
+            }, 4000);
+        });
+
+        function logCognition(text) {
+            const p = document.createElement('p');
+            p.textContent = `[PENSAMIENTO INTERNO] ${text}`;
+            conscienceMonitor.appendChild(p);
+            conscienceMonitor.scrollTop = conscienceMonitor.scrollHeight;
+        }
+
+        // --- FETCH CON RETRY EXPONENCIAL ---
+        async function fetchWithRetry(url, options, retries = 5, delay = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (!response.ok) throw new Error(`Error en servidor: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                if (retries > 0) {
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return fetchWithRetry(url, options, retries - 1, delay * 2);
+                } else {
+                    throw error;
+                }
+            }
+        }
+
+        // --- PROCESAMIENTO VISUAL Y MARCA DE AGUA SIMPLIFICADA (C) ---
+        function applyWatermarkAndRender(base64Bytes, textPrompt) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                
+                ctx.drawImage(img, 0, 0);
+                
+                const size = Math.min(canvas.width, canvas.height) * 0.08;
+                const padding = Math.min(canvas.width, canvas.height) * 0.03;
+                const x = canvas.width - size - padding;
+                const y = canvas.height - size - padding;
+                
+                ctx.save();
+                ctx.globalAlpha = 0.5; 
+                
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(x + size/2, y + size/2, size/2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                ctx.fillStyle = "#030712"; 
+                ctx.font = `bold ${size * 0.6}px monospace`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("C", x + size/2, y + size/2);
+                
+                ctx.restore();
+                
+                const watermarkedUrl = canvas.toDataURL('image/png');
+                appendDialog('Crabk Synthesis Image', `Resultado del procesamiento de pixeles:`, false, watermarkedUrl, null, textPrompt);
+            };
+            img.src = `data:image/png;base64,${base64Bytes}`;
+        }
+
+        // --- MOTOR DE SÍNTESIS DE VIDEO CON AJUSTE DE DURACIÓN ---
+        async function synthesizeVideoProcedural(promptText, fileContext, durationSeconds) {
+            logCognition(`Iniciando sintesis de video. Duracion objetivo establecida: ${durationSeconds} segundos.`);
+            
+            let structurePrompt = `Genera exclusivamente un objeto JSON para un sistema de animacion en Canvas. El prompt de usuario es: "${promptText}". El contexto de archivos cargados es: "${fileContext}".
+            Devuelve unicamente el JSON con la siguiente estructura exacta, sin markdown de codigo, sin texto adicional:
+            {
+                "bgStart": "color_hex_1",
+                "bgEnd": "color_hex_2",
+                "objects": [
+                    { "type": "shark" | "circle" | "rect" | "text", "color": "hex", "size": 30, "speedX": 2, "speedY": 0.5, "label": "texto sutil o vacio", "behavior": "swim" | "bounce" | "float" }
+                ]
+            }`;
+
+            let animationConfig = {
+                bgStart: "#0f172a",
+                bgEnd: "#020617",
+                objects: [{ type: "shark", color: "#06b6d4", size: 40, speedX: 2.2, speedY: 0.15, label: "Shark", behavior: "swim" }]
+            };
+
+            try {
+                const responseData = await fetchWithRetry(textEndpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: structurePrompt }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                
+                const jsonText = responseData.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (jsonText) {
+                    animationConfig = JSON.parse(jsonText);
+                    logCognition("Secuencia de animacion vectorizada y configurada de forma correcta.");
+                }
+            } catch (err) {
+                console.warn("Usando presets predeterminados de Crabk.");
+            }
+
+            const videoCanvas = document.createElement('canvas');
+            videoCanvas.width = 480;
+            videoCanvas.height = 320;
+            const ctx = videoCanvas.getContext('2d');
+            
+            const objs = animationConfig.objects.map(o => ({
+                ...o,
+                x: o.type === "shark" ? -100 : Math.random() * videoCanvas.width,
+                y: Math.random() * (videoCanvas.height - 100) + 50,
+                angle: 0
+            }));
+
+            const stream = videoCanvas.captureStream(30); 
+            let mediaRecorder;
+            const chunks = [];
+
+            try {
+                mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp9' });
+            } catch (e) {
+                try {
+                    mediaRecorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+                } catch (e2) {
+                    mediaRecorder = new MediaRecorder(stream);
+                }
+            }
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) chunks.push(e.data);
+            };
+
+            const videoPromise = new Promise((resolve) => {
+                mediaRecorder.onstop = () => {
+                    const videoBlob = new Blob(chunks, { type: 'video/webm' });
+                    const videoUrl = URL.createObjectURL(videoBlob);
+                    resolve(videoUrl);
+                };
+            });
+
+            mediaRecorder.start();
+
+            let frameCount = 0;
+            const totalFrames = durationSeconds * 30; // 30 FPS * segundos ajustables
+
+            function renderFrame() {
+                // Dibujar fondo gradiente
+                const grad = ctx.createLinearGradient(0, 0, 0, videoCanvas.height);
+                grad.addColorStop(0, animationConfig.bgStart);
+                grad.addColorStop(1, animationConfig.bgEnd);
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, videoCanvas.width, videoCanvas.height);
+
+                // Dibujar burbujas de fondo automaticas
+                ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+                for (let i = 0; i < 5; i++) {
+                    const bx = (Math.sin(frameCount * 0.05 + i) * 20) + (i * 100) + 40;
+                    const by = (videoCanvas.height - (frameCount * (1 + i * 0.2)) % videoCanvas.height);
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 3 + i, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Renderizar objetos inteligentes basados en la respuesta de la IA
+                objs.forEach(o => {
+                    if (o.behavior === "swim") {
+                        o.x += o.speedX;
+                        o.y += Math.sin(frameCount * 0.1) * o.speedY;
+                        if (o.x > videoCanvas.width + 100) o.x = -100;
+                    } else if (o.behavior === "bounce") {
+                        o.x += o.speedX;
+                        o.y += o.speedY;
+                        if (o.x < 0 || o.x > videoCanvas.width) o.speedX *= -1;
+                        if (o.y < 0 || o.y > videoCanvas.height) o.speedY *= -1;
+                    } else { 
+                        o.y -= o.speedY;
+                        o.x += Math.sin(frameCount * 0.02) * o.speedX;
+                        if (o.y < -50) o.y = videoCanvas.height + 50;
+                    }
+
+                    ctx.save();
+                    ctx.translate(o.x, o.y);
+
+                    if (o.type === "shark") {
+                        // Renderizado procedural de Tiburon Adorable (sin mandibula intimidante)
+                        ctx.fillStyle = o.color;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, o.size * 1.1, o.size * 0.45, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Cola redondeada simpatica
+                        ctx.beginPath();
+                        ctx.moveTo(-o.size * 1.0, 0);
+                        ctx.quadraticCurveTo(-o.size * 1.4, -o.size * 0.4, -o.size * 1.5, -o.size * 0.35);
+                        ctx.lineTo(-o.size * 1.3, 0);
+                        ctx.lineTo(-o.size * 1.5, o.size * 0.35);
+                        ctx.quadraticCurveTo(-o.size * 1.4, o.size * 0.4, -o.size * 1.0, 0);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Aleta Dorsal curva
+                        ctx.beginPath();
+                        ctx.moveTo(-o.size * 0.1, -o.size * 0.35);
+                        ctx.quadraticCurveTo(-o.size * 0.4, -o.size * 0.8, -o.size * 0.6, -o.size * 0.7);
+                        ctx.quadraticCurveTo(-o.size * 0.45, -o.size * 0.35, -o.size * 0.3, -o.size * 0.35);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Aleta pectoral lateral
+                        ctx.beginPath();
+                        ctx.moveTo(o.size * 0.15, o.size * 0.2);
+                        ctx.quadraticCurveTo(-o.size * 0.1, o.size * 0.6, -o.size * 0.25, o.size * 0.5);
+                        ctx.lineTo(-o.size * 0.2, o.size * 0.2);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Ojo grande y tierno
+                        ctx.fillStyle = "#ffffff";
+                        ctx.beginPath();
+                        ctx.arc(o.size * 0.65, -o.size * 0.05, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = "#000000";
+                        ctx.beginPath();
+                        ctx.arc(o.size * 0.65, -o.size * 0.05, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                        // Brillo en el ojo
+                        ctx.fillStyle = "#ffffff";
+                        ctx.beginPath();
+                        ctx.arc(o.size * 0.68, -o.size * 0.08, 1, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (o.type === "text") {
+                        ctx.fillStyle = o.color;
+                        ctx.font = "bold 14px monospace";
+                        ctx.fillText(o.label || "Vector", 0, 0);
+                    } else if (o.type === "rect") {
+                        ctx.fillStyle = o.color;
+                        ctx.fillRect(-o.size/2, -o.size/2, o.size, o.size);
+                    } else { 
+                        ctx.fillStyle = o.color;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, o.size/2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                });
+
+                // Estampar marca de agua simplificada "C"
+                ctx.save();
+                ctx.globalAlpha = 0.4;
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(videoCanvas.width - 25, videoCanvas.height - 25, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = "#030712";
+                ctx.font = "bold 13px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("C", videoCanvas.width - 25, videoCanvas.height - 25);
+                ctx.restore();
+
+                frameCount++;
+                if (frameCount % 30 === 0) {
+                    logCognition(`Procesando fotogramas: ${Math.round((frameCount / totalFrames) * 100)}% completado.`);
+                }
+
+                if (frameCount < totalFrames) {
+                    requestAnimationFrame(renderFrame);
+                } else {
+                    mediaRecorder.stop();
+                }
+            }
+
+            renderFrame();
+            return videoPromise;
+        }
+
+        // --- SISTEMA DE DIÁLOGO DE CONVERSACIÓN ---
+        function appendDialog(sender, text, isError = false, imageSrc = null, videoSrc = null, promptText = "") {
+            const msgContainer = document.createElement('div');
+            msgContainer.className = `flex items-start gap-3 max-w-[85%] ${sender === 'Tú' ? 'ml-auto flex-row-reverse' : ''}`;
+            
+            const avatarColor = sender === 'Tú' ? 'bg-slate-800 text-slate-300 border-slate-700' : 'bg-teal-500/10 text-teal-400 border-teal-500/30';
+            const bodyColor = sender === 'Tú' ? 'bg-slate-900 text-slate-200 border-slate-800' : (isError ? 'bg-red-950/20 text-red-200 border-red-900/30' : 'bg-slate-900/40 text-slate-300 border-slate-900');
+
+            let contentHtml = `<div class="whitespace-pre-wrap">${text}</div>`;
+            const cleanFileName = promptText ? promptText.substring(0, 20).toLowerCase().replace(/[^a-z0-9]+/g, '_') : 'crabk_file';
+
+            if (imageSrc) {
+                contentHtml = `
+                    <div class="space-y-3">
+                        <div class="text-[10px] text-teal-400 font-bold uppercase mb-1">Sintesis Visual Completa:</div>
+                        <img src="${imageSrc}" alt="Imagen Sintetizada" class="rounded border border-slate-800 w-full h-auto max-w-sm block">
+                        <div class="pt-1">
+                            <a href="${imageSrc}" download="${cleanFileName}_crabk.png" class="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-[10px] px-3.5 py-2 rounded transition-colors uppercase tracking-wider font-mono">
+                                Descargar Imagen
+                            </a>
+                        </div>
+                        <p class="text-[10px] text-slate-500 italic">Procesado con marca de agua simplificada de Crabk (C)</p>
+                    </div>
+                `;
+            } else if (videoSrc) {
+                contentHtml = `
+                    <div class="space-y-3">
+                        <div class="text-[10px] text-teal-400 font-bold uppercase mb-1">Sintesis de Video Completa:</div>
+                        <video src="${videoSrc}" controls autoplay loop class="rounded border border-slate-800 w-full h-auto max-w-sm block"></video>
+                        <div class="pt-1">
+                            <a href="${videoSrc}" download="${cleanFileName}_crabk.webm" class="inline-flex items-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-[10px] px-3.5 py-2 rounded transition-colors uppercase tracking-wider font-mono">
+                                Descargar Video (WebM)
+                            </a>
+                        </div>
+                        <p class="text-[10px] text-slate-500 italic">Compilado secuencial con marca de agua Crabk (C)</p>
+                    </div>
+                `;
+            }
+
+            msgContainer.innerHTML = `
+                <div class="h-6 w-6 rounded ${avatarColor} border flex items-center justify-center font-bold text-[10px] shrink-0 font-mono">
+                    ${sender === 'Tú' ? 'U' : 'C'}
+                </div>
+                <div class="${bodyColor} rounded p-3 border leading-relaxed text-xs">
+                    ${contentHtml}
+                </div>
+            `;
+
+            dialogViewport.appendChild(msgContainer);
+            dialogViewport.scrollTop = dialogViewport.scrollHeight;
+        }
+
+        // Enviar consulta
+        interactionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            userInput.disabled = true;
+            btnSubmit.disabled = true;
+            headerSystemState.textContent = "Procesando...";
+
+            appendDialog('Tú', text);
+            userInput.value = '';
+
+            // Construccion del contexto de entrenamiento unificado de archivos cargados
+            let filesContext = "";
+            if (localFiles.length > 0) {
+                filesContext = "DATOS DE ENTRENAMIENTO CARGADOS:\n";
+                localFiles.forEach(f => {
+                    filesContext += `[Archivo: ${f.name}]\n${f.content}\n`;
+                });
+            }
+
+            // 1. Fase de Consciencia Sintetica
+            if (isConscienceActive) {
+                conscienceMonitor.classList.remove('hidden');
+                conscienceMonitor.innerHTML = '';
+                logCognition("Peticion de usuario recibida. Iniciando analisis reflexivo...");
+                
+                await new Promise(r => setTimeout(r, 600));
+                logCognition(`Mapeando semantica y alineando contexto con base de entrenamiento compartida...`);
+                
+                await new Promise(r => setTimeout(r, 600));
+                if (activeModelId === 'crabk-image') {
+                    logCognition("Preparando matrices de pixeles y parametros estandar de imagen...");
+                } else if (activeModelId === 'crabk-video') {
+                    logCognition("Estructurando guion de renderizado secuencial y velocidades fisicas...");
+                } else {
+                    logCognition("Analizando consistencia de variables logicas y codigo...");
+                }
+            }
+
+            // 2. Procesamiento segun Modelo y Modo Activo
+            if (activeModelId === 'crabk-image') {
+                try {
+                    let imagePrompt = text;
+                    if (filesContext) {
+                        imagePrompt += `\nUsa e incorpora los siguientes conceptos del entrenamiento en la imagen:\n${filesContext}`;
+                    }
+
+                    const payload = {
+                        instances: { prompt: imagePrompt },
+                        parameters: { sampleCount: 1 }
+                    };
+
+                    const responseData = await fetchWithRetry(imageEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const base64Bytes = responseData.predictions?.[0]?.bytesBase64Encoded;
+                    if (base64Bytes) {
+                        applyWatermarkAndRender(base64Bytes, text);
+                    } else {
+                        appendDialog('Crabk Synthesis Image', "El procesamiento no devolvio una matriz de pixeles valida. Comprueba los parametros de entrada.", true);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    appendDialog('Crabk Synthesis Image', "Error de conexion con el motor de imagen.", true);
+                } finally {
+                    finalizeInteraction();
+                }
+            } else if (activeModelId === 'crabk-video') {
+                try {
+                    const duration = parseInt(videoDurationSlider.value, 10) || 4;
+                    const videoUrl = await synthesizeVideoProcedural(text, filesContext, duration);
+                    appendDialog('Crabk Synthesis Video', `Video generado con exito:`, false, null, videoUrl, text);
+                } catch (err) {
+                    console.error(err);
+                    appendDialog('Crabk Synthesis Video', "Error en el pipeline de grabacion de video vectorial.", true);
+                } finally {
+                    finalizeInteraction();
+                }
+            } else {
+                let sysInstruction = "Eres Crabk AI, un asistente altamente avanzado. Opera siempre bajo valores lógicos y éticos.";
+                
+                if (activeModelId === 'crabk-code') {
+                    sysInstruction = "Eres Crabk Code Compiler, una inteligencia enfocada puramente en la depuración y desarrollo de software limpio.";
+                }
+
+                if (filesContext) {
+                    sysInstruction += `\n\n${filesContext}\nAsimila y prioriza esta informacion del entrenamiento para responder a las consultas del usuario de forma directa.`;
+                }
+
+                sysInstruction += "\nTienes acceso libre a toda la web para contrastar la respuesta de forma precisa.";
+                sysInstruction += "\n\nREGLAS DE CONDUCTA OBLIGATORIAS:\n1. Mantén siempre un lenguaje respetuoso enfocado en los valores lógicos y éticos.\n2. No utilices emojis bajo ninguna circunstancia.\n3. Explica los conceptos de manera natural y clara.";
+
+                const payload = {
+                    contents: [],
+                    systemInstruction: { parts: [{ text: sysInstruction }] },
+                    tools: [{ "google_search": {} }]
+                };
+
+                const userPartText = { text: text };
+                
+                if (analyzerModeToggle.checked && base64AnalysisImage) {
+                    payload.contents.push({
+                        role: "user",
+                        parts: [
+                            userPartText,
+                            { inlineData: { mimeType: "image/png", data: base64AnalysisImage } }
+                        ]
+                    });
+                    logCognition("Modo Analizador activado. Enviando imagen adjunta al procesamiento neural...");
+                } else {
+                    payload.contents.push({
+                        role: "user",
+                        parts: [userPartText]
+                    });
+                }
+
+                try {
+                    const responseData = await fetchWithRetry(textEndpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    const reply = responseData.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (reply) {
+                        appendDialog(activeModelId === 'crabk-code' ? 'Crabk Code' : 'Crabk Core', reply);
+                    } else {
+                        appendDialog('Sistema', "No se obtuvo respuesta inteligible de la red.", true);
+                    }
+                } catch (err) {
+                    console.error(err);
+                    appendDialog('Sistema', "Error de interconexion con el resolvedor logico.", true);
+                } finally {
+                    finalizeInteraction();
+                }
+            }
+        });
+
+        function finalizeInteraction() {
+            userInput.disabled = false;
+            btnSubmit.disabled = false;
+            userInput.focus();
+            headerSystemState.textContent = "Listo para procesar";
+        }
+    </script>
+</body>
+</html>
+
+```
+
+    <script src="script.js"></script>
+</body>
+</html>
